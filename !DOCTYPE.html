@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TS101 | ธุรกิจจำหน่ายสินค้าและของที่ระลึก</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- โครงสร้างและการจัดรูปแบบพื้นฐาน --- */
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f4f7f6; /* สีพื้นหลังอ่อน ๆ */
+            color: #333;
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            overflow-x: hidden; /* ป้องกันการเลื่อนด้านข้างจาก Glitch */
+            transition: background-color 0.5s, color 0.5s; /* เตรียมเปลี่ยนสีเมื่อ Glitch */
+        }
+
+        #container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative; /* สำหรับ F-screen */
+        }
+
+        /* --- HEADER / TITLE --- */
+        header {
+            text-align: center;
+            padding: 60px 20px;
+            background: linear-gradient(135deg, #00c6ff, #0072ff); /* Gradient สวยงาม */
+            color: white;
+            border-radius: 15px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 25px rgba(0, 114, 255, 0.3);
+            transition: all 0.5s;
+        }
+
+        header h1 {
+            font-weight: 700;
+            font-size: 2.5em;
+            margin-bottom: 5px;
+        }
+
+        header .subtitle {
+            opacity: 0.8;
+        }
+
+        /* --- MAIN CONTENT / CARDS (สรุป) --- */
+        main {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.5s, color 0.5s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .card h2 {
+            color: #0072ff;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            margin-top: 0;
+            transition: color 0.5s, border-bottom-color 0.5s;
+        }
+
+        .card ul, .card ol {
+            padding-left: 20px;
+        }
+
+        .split-list {
+            display: flex;
+            justify-content: space-between;
+        }
+        .split-list ul {
+            width: 48%;
+            padding-left: 0;
+            list-style-type: none;
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 50px;
+            opacity: 0.6;
+            transition: all 0.5s;
+        }
+
+        /* --- แอนิเมชันเริ่มต้น (FADE-IN) --- */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.8s ease-out both;
+        }
+
+        header { animation-delay: 0s; }
+        .card-1 { animation-delay: 0.2s; }
+        .card-2 { animation-delay: 0.4s; }
+        .card-3 { animation-delay: 0.6s; }
+        .card-4 { animation-delay: 0.8s; }
+        footer { animation-delay: 1s; }
+
+        /* ==================================== */
+        /* --- GLITCH EFFECTS --- */
+        /* ==================================== */
+        .glitch {
+            /* ใช้ฟอนต์ที่ดูเป็นดิจิทัลเมื่อเกิด Glitch */
+            font-family: 'Courier New', Courier, monospace !important; 
+            color: #ff00ff !important; /* สี Glitch */
+            position: relative;
+            overflow: hidden;
+            animation: text-glitch 0.03s infinite alternate; /* แอนิเมชันข้อความหลัก */
+        }
+
+        /* แอนิเมชันสำหรับข้อความ */
+        @keyframes text-glitch {
+            0% { transform: translate(1px, 1px); }
+            50% { transform: translate(-1px, -1px); }
+            100% { transform: translate(1px, 1px); }
+        }
+
+        /* สร้างชั้นข้อความจำลอง (Pseudo-elements) */
+        .glitch::before, .glitch::after {
+            content: attr(data-glitch); /* ใช้ค่าจาก data-glitch ใน HTML */
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            transition: none;
+        }
+
+        /* ชั้นบนสุด (สีฟ้า/เขียว) */
+        .glitch::before {
+            left: 2px;
+            text-shadow: -2px 0 #00ffff; /* สีฟ้า */
+            clip: rect(44px, 450px, 56px, 0); /* ตัดส่วนแสดงผลแบบสุ่ม */
+            animation: glitch-anim-1 2s infinite linear alternate-reverse;
+        }
+
+        /* ชั้นล่างสุด (สีแดง/ชมพู) */
+        .glitch::after {
+            left: -2px;
+            text-shadow: -2px 0 #ff00ff; /* สีชมพู */
+            clip: rect(65px, 450px, 85px, 0); /* ตัดส่วนแสดงผลแบบสุ่ม */
+            animation: glitch-anim-2 3s infinite linear alternate;
+        }
+
+        /* ทำให้ทั้ง Container บิดเบี้ยว */
+        .container-glitch {
+            filter: hue-rotate(90deg) contrast(150%);
+            perspective: 1000px;
+            animation: screen-shake 0.1s infinite;
+            transform: translateZ(0);
+        }
+
+        @keyframes screen-shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(5px) translateY(-5px); }
+            50% { transform: translateX(-5px) translateY(5px); }
+            75% { transform: translateX(5px) translateY(-5px); }
+            100% { transform: translateX(0); }
+        }
+        
+        /* สไตล์เมื่อ Glitch */
+        body.glitched .card {
+            background-color: #1a1a1a !important; 
+            color: #00ff00 !important;
+        }
+        
+        body.glitched .card h2 {
+            color: #00ff00 !important;
+            border-bottom-color: #00ff00;
+        }
+
+
+        .bug {
+            color: red;
+            font-size: 1.2em;
+            animation: bug-blink 0.2s infinite alternate;
+        }
+
+        @keyframes bug-blink {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* --- POPUP STYLES --- */
+        #popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        #popup-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        #popup-box {
+            background-color: #fff;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            max-width: 500px;
+            animation: popup-bounce 0.8s ease-out;
+        }
+
+        #popup-box h2 {
+            color: #d9534f;
+            margin-bottom: 25px;
+            font-size: 2em;
+        }
+
+        #popup-box button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: background-color 0.3s ease;
+        }
+
+        #popup-box button:hover {
+            background-color: #0056b3;
+        }
+
+        @keyframes popup-bounce {
+            0% { transform: scale(0.5); opacity: 0; }
+            70% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+
+        /* --- F-SCREEN OVERLAY --- */
+        #f-screen-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.95);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000; /* สูงกว่า Glitch */
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 2s ease, visibility 2s ease; /* ใช้ transition ช้าๆ */
+        }
+
+        #f-screen-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        #f-text {
+            font-family: 'Courier New', Courier, monospace;
+            color: #ff0000; /* สีแดงสด */
+            font-size: 8em; /* ตัวใหญ่มาก */
+            font-weight: bold;
+            text-shadow: 0 0 10px #ff0000, 0 0 20px #ff0000, 0 0 40px #ff0000;
+            animation: f-glitch 0.05s infinite alternate, f-glow 1.5s infinite alternate;
+        }
+
+        @keyframes f-glitch {
+            0% { transform: translate(2px, 2px) skewX(5deg); opacity: 0.9; }
+            50% { transform: translate(-2px, -2px) skewX(-5deg); opacity: 1; }
+            100% { transform: translate(2px, 2px) skewX(5deg); opacity: 0.9; }
+        }
+        @keyframes f-glow {
+            from { text-shadow: 0 0 10px #ff0000, 0 0 20px #ff0000; }
+            to { text-shadow: 0 0 20px #ff0000, 0 0 40px #ff0000, 0 0 60px #ff0000; }
+        }
+
+    </style>
+</head>
+<body>
+    <div id="container">
+        <header class="fade-in">
+            <h1>🛍️ TS101: ธุรกิจจำหน่ายสินค้าและของที่ระลึก</h1>
+            <p class="subtitle">หัวใจสำคัญของการท่องเที่ยวไทยที่สร้างรายได้และเอกลักษณ์</p>
+        </header>
+
+        <main class="fade-in">
+            <div class="card card-1">
+                <h2>⭐ ความสำคัญ</h2>
+                <ul>
+                    <li>**แหล่งรายได้หลัก:** นักท่องเที่ยวให้ความสนใจซื้อของฝากอย่างมาก</li>
+                    <li>**สนับสนุนท้องถิ่น:** ภาครัฐส่งเสริมการผลิตของพื้นเมือง</li>
+                </ul>
+            </div>
+
+            <div class="card card-2">
+                <h2>ประเภทธุรกิจจำหน่ายสินค้า (Retail)</h2>
+                <p class="list-title">5 หมวดหมู่หลัก:</p>
+                <ol>
+                    <li>**ห้างสรรพสินค้า (Department Store):** ขนาดใหญ่ แบ่งตามแผนก (เช่น ห้างไนติงเกล-โอลิมปิค)</li>
+                    <li>**ศูนย์การค้า (Shopping Malls):** รวมร้านค้าปลีก โรงหนัง ธนาคาร (The Mall, Central, ICONSIAM)</li>
+                    <li>**ซูเปอร์มาร์เก็ต (Supermarket):** บริการตนเอง เน้นอาหาร/ของใช้</li>
+                    <li>**ย่านการค้า (Commercial District):** เช่น สีลม, สยาม, ตลาดน้ำ, สำเพ็ง</li>
+                    <li>**ร้านค้าปลอดภาษี (Duty-free/Tax-free):** สำหรับนักท่องเที่ยวต่างชาติ</li>
+                </ol>
+            </div>
+
+            <div class="card card-3">
+                <h2>🎁 สินค้าที่ระลึกที่ดี</h2>
+                <ul>
+                    <li>✅ **เอกลักษณ์ท้องถิ่น:** สะท้อนวัฒนธรรม</li>
+                    <li>✅ **ราคาถูก:** เมื่อเทียบกับต่างประเทศ</li>
+                    <li>✅ **ขนส่งง่าย:** น้ำหนักเบา</li>
+                    <li>✅ **งานประณีต:** มีดีไซน์น่าสนใจ</li>
+                </ul>
+            </div>
+            
+            <div class="card card-4">
+                <h2>🇹🇭 ประเภทหัตถกรรมเด่น (สินค้าที่นักท่องเที่ยวชอบ)</h2>
+                <div class="split-list">
+                    <ul>
+                        <li>เครื่องถม/ลงยา</li>
+                        <li>เครื่องเขิน/เครื่องมุก</li>
+                        <li>เครื่องไม้แกะสลัก</li>
+                    </ul>
+                    <ul>
+                        <li>เครื่องจักสาน/ดินเผา</li>
+                        <li>ผ้าไหม/ผ้าทอพื้นเมือง</li>
+                        <li>สินค้าที่สื่อถึงวัฒนธรรมไทย</li>
+                    </ul>
+                </div>
+            </div>
+        </main>
+
+        <footer class="fade-in">
+            <p>TS101 | Chapter 6 | ธุรกิจจำหน่ายสินค้าและของที่ระลึก</p>
+            <p class="status">สถานะระบบ: NORMAL</p>
+        </footer>
+    </div>
+    
+    <div id="popup-overlay">
+        <div id="popup-box">
+            <h2>🚨 คุณกลัวไวรัส Glitch ไหม? 🚨</h2>
+            <button id="btn-yes">กลัว</button>
+            <button id="btn-no">ไม่กลัว</button>
+        </div>
+    </div>
+
+    <div id="f-screen-overlay">
+        <span id="f-text">คุณติด F</span>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const popupOverlay = document.getElementById('popup-overlay');
+            const btnYes = document.getElementById('btn-yes');
+            const btnNo = document.getElementById('btn-no');
+            const container = document.getElementById('container');
+            const header = document.querySelector('header h1');
+            const subtitle = document.querySelector('header .subtitle');
+            const footerStatus = document.querySelector('footer .status');
+            const body = document.body;
+            const fScreenOverlay = document.getElementById('f-screen-overlay');
+
+            // 1. แสดง Popup หลังจากโหลดหน้าเว็บ 3 วินาที (เพื่อให้เห็นเนื้อหาก่อน)
+            setTimeout(() => {
+                popupOverlay.classList.add('show');
+            }, 3000); 
+
+            // 2. ฟังก์ชันเริ่ม Glitch
+            const startGlitch = () => {
+                popupOverlay.classList.remove('show'); // ซ่อน Popup
+
+                // เตรียม Glitch Data Attribute
+                const elementsToGlitch = [header, subtitle];
+                elementsToGlitch.forEach(el => {
+                    el.setAttribute('data-glitch', el.textContent);
+                });
+
+                // --- 💥 เริ่ม Glitch! 💥 ---
+                
+                // 2.1 Glitch Effect ทั้งหน้า
+                container.classList.add('container-glitch');
+                body.classList.add('glitched'); 
+                document.querySelector('header').style.background = '#ff00ff'; 
+
+                // 2.2 Glitch ข้อความ
+                elementsToGlitch.forEach(el => {
+                    el.classList.add('glitch');
+                });
+                
+                // 2.3 ทำให้ Status พัง
+                footerStatus.textContent = 'สถานะระบบ: [ERROR] K-E-R-N-E-L F-A-I-L-U-R-E - 404 DATA NOT FOUND';
+                footerStatus.classList.add('bug');
+
+                // 2.4 สุ่ม Glitch ที่ Card
+                const cards = document.querySelectorAll('.card');
+                cards.forEach(card => {
+                    if (Math.random() > 0.4) { 
+                        card.style.transform = `skewX(${Math.random() * 4 - 2}deg)`; 
+                        card.style.opacity = '0.9';
+                        card.style.boxShadow = '0 0 20px rgba(255, 0, 0, 0.7)';
+                    }
+                });
+
+                // 3. เริ่ม F-Screen หลังจาก Glitch ไป 2 วินาที
+                setTimeout(() => {
+                    fScreenOverlay.classList.add('active');
+                }, 2000); 
+            };
+
+            // 4. Event Listeners สำหรับปุ่มใน Popup
+            btnYes.addEventListener('click', startGlitch);
+            btnNo.addEventListener('click', startGlitch);
+        });
+    </script>
+</body>
+</html>
